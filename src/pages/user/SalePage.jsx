@@ -195,13 +195,11 @@ export default function SalePage() {
                       onClick={() => setMethod(m)}
                       className={`py-2 rounded-lg text-sm font-semibold border transition ${
                         method === m
-                          ? m === 'momo'
-                            ? 'bg-amber-500 text-white border-amber-500'
-                            : 'bg-brand-600 text-white border-brand-600'
+                          ? 'bg-teal-500 text-white border-teal-500'
                           : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
                       }`}
                     >
-                      {m === 'cash' ? '💵 Cash' : '📱 Momo'}
+                      {m === 'cash' ? 'Cash' : 'Momo'}
                     </button>
                   ))}
                 </div>

@@ -3,6 +3,7 @@ import { Plus, Pencil, Trash2, KeyRound, Settings } from 'lucide-react'
 import Modal  from '../../components/ui/Modal'
 import Button from '../../components/ui/Button'
 import StatusBadge from '../../components/ui/StatusBadge'
+import PasswordInput from '../../components/ui/PasswordInput'
 import { useShop } from '../../context/ShopContext'
 import { useAuth } from '../../context/AuthContext'
 import { authService } from '../../services/authService'
@@ -139,7 +140,7 @@ export default function SettingsPage() {
           ].map(({ name, label }) => (
             <div key={name}>
               <label className="block text-sm font-semibold text-gray-700 mb-1">{label}</label>
-              <input type="password" name={name} className="field" value={pwForm[name]} onChange={handleP} />
+              <PasswordInput name={name} className="field" value={pwForm[name]} onChange={handleP} />
             </div>
           ))}
           <Button onClick={submitPw}>Update Password</Button>
@@ -161,7 +162,7 @@ export default function SettingsPage() {
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1">Password</label>
-              <input type="password" name="password" className="field" value={uForm.password} onChange={handleU} placeholder="••••••" />
+              <PasswordInput name="password" className="field" value={uForm.password} onChange={handleU} placeholder="••••••" />
             </div>
           </div>
           <div>

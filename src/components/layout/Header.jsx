@@ -59,10 +59,10 @@ export default function Header() {
   }
 
   return (
-    <header className="bg-white border-b-2 border-brand-600 px-8 py-4 flex items-center justify-between gap-4 sticky top-0 z-20 shadow-sm shadow-brand-600/10">
+    <header className="bg-[#D6D6D6] border-b-2 border-gray-600 px-8 py-4 flex justify-center sticky top-0 z-20">
 
       {/* ── Search ──────────────────────────────── */}
-      <div ref={wrapRef} className="relative flex-1 max-w-md">
+      <div ref={wrapRef} className="relative w-full max-w-md">
         <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
         <input
           type="text"
@@ -144,20 +144,7 @@ export default function Header() {
         )}
       </div>
 
-      {/* ── User chip ───────────────────────────── */}
-      <div className="flex items-center gap-3">
-        <div
-          className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0 shadow-sm"
-          style={{ background: bg }}
-        >
-          {initials(currentUser?.name)}
-        </div>
-        <div className="hidden sm:block leading-none">
-          <div className="text-base font-semibold text-gray-900">{currentUser?.name}</div>
-          <div className="text-sm text-gray-400 capitalize">{currentUser?.role}</div>
-        </div>
-      </div>
-
+      {/* user chip removed from header */}
     </header>
   )
 }

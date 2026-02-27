@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 
@@ -16,18 +15,17 @@ import ReportsPage      from './pages/admin/ReportsPage'
 import SettingsPage     from './pages/admin/SettingsPage'
 import SalePage         from './pages/user/SalePage'
 
-/* Admin shell — dark sidebar + white topbar + content area */
+/* Admin shell — light sidebar with content area (header removed) */
 function AdminShell() {
-  const [isOpen, setIsOpen] = useState(true)
   return (
     <div className="flex min-h-screen">
-      <Sidebar isOpen={isOpen} onToggle={() => setIsOpen(o => !o)} />
+      <Sidebar />
       <div
         className="flex-1 flex flex-col"
-        style={{ marginLeft: isOpen ? 256 : 72, transition: 'margin-left 0.3s ease' }}
+        style={{ marginLeft: 250 }}
       >
         <Header />
-        <main className="flex-1 p-10">
+        <main className="flex-1 p-10" style={{ backgroundColor: '#D6D6D6' }}>
           <Outlet />
         </main>
       </div>

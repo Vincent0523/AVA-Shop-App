@@ -1,5 +1,5 @@
 const variants = {
-  primary:   'bg-brand-600 text-white hover:bg-brand-700 focus:ring-brand-600/30',
+  primary:   'bg-teal-500 text-white hover:bg-teal-600 focus:ring-teal-500/30',
   secondary: 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 focus:ring-gray-300/50',
   danger:    'bg-red-600 text-white hover:bg-red-700 focus:ring-red-600/30',
   ghost:     'text-gray-600 hover:bg-gray-100 focus:ring-gray-300/50',

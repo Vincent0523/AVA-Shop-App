@@ -39,17 +39,11 @@ export default function DashboardPage() {
   const maxStaff = staffStats.length ? staffStats[0].total : 1
 
   return (
-    <div>
+    <div style={{ backgroundColor: '#D6D6D6' }}>
       {/* Page header */}
       <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-600 to-emerald-500 flex items-center justify-center shadow-lg shadow-brand-600/30 flex-shrink-0">
-            <LayoutDashboard size={22} className="text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-            <p className="text-sm text-gray-400 mt-0.5">{dateStr}</p>
-          </div>
+        <div>
+          <p className="text-sm text-gray-400 mt-0.5">{dateStr}</p>
         </div>
         {lowStock.length > 0 && (
           <Link
