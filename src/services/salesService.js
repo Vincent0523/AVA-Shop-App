@@ -1,24 +1,32 @@
-const KEY = 'ava_sales'
+import { apiService } from './apiService'
 
-/* ── Production: starts empty. Sales are recorded by staff. ── */
-const seed = () => {
-  if (!localStorage.getItem(KEY))
-    localStorage.setItem(KEY, JSON.stringify([]))
+const normalizeSale = sale => {
+  if (!sale) return sale
+  const soldById = sale.createdBy?.id || sale.createdBy?._id || sale.soldById
+  const soldBy = sale.createdBy?.name || sale.createdBy?.username || sale.soldBy || ''
+  return {
+    ...sale,
+    id: sale.id || sale._id,
+    soldById,
+    soldBy,
+  }
 }
 
-export const salesService = {
-  init: seed,
+const normalizeList = items => Array.isArray(items) ? items.map(normalizeSale) : items
 
-  getAll: () => {
-    seed()
-    return JSON.parse(localStorage.getItem(KEY))
+export const salesService = {
+  getAll: async () => {
+    const result = await apiService.request('/sales')
+    if (result.ok) result.data = normalizeList(result.data)
+    return result
   },
 
-  add: (sale) => {
-    seed()
-    const list = JSON.parse(localStorage.getItem(KEY))
-    const item = { ...sale, id: Date.now() }
-    localStorage.setItem(KEY, JSON.stringify([...list, item]))
-    return item
+  add: async sale => {
+    const result = await apiService.request('/sales', {
+      method: 'POST',
+      body: JSON.stringify(sale),
+    })
+    if (result.ok) result.data = normalizeSale(result.data)
+    return result
   },
 }

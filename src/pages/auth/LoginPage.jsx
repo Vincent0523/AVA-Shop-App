@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { User } from 'lucide-react'
 import PasswordInput from '../../components/ui/PasswordInput'
@@ -7,28 +7,38 @@ import PasswordInput from '../../components/ui/PasswordInput'
 export default function LoginPage() {
   const { login } = useAuth()
   const navigate  = useNavigate()
+  const [searchParams] = useSearchParams()
   const [form,    setForm]    = useState({ username: '', password: '' })
   const [error,   setError]   = useState('')
   const [loading, setLoading] = useState(false)
 
+  useEffect(() => {
+    const username = searchParams.get('user') || ''
+    if (!username) return
+    setForm(f => ({ ...f, username }))
+  }, [searchParams])
+
   const handle = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
-  const submit = e => {
+  const submit = async e => {
     e.preventDefault()
     if (!form.username.trim() || !form.password.trim()) {
       setError('Please enter your username and password.')
       return
     }
-    setLoading(true); setError('')
-    setTimeout(() => {
-      const res = login(form.username.trim(), form.password)
-      if (!res.ok) {
-        setError(res.error)
-        setLoading(false)
-      } else {
-        navigate(res.user?.role === 'admin' ? '/admin/dashboard' : '/sale', { replace: true })
-      }
-    }, 300)
+
+    setLoading(true)
+    setError('')
+
+    const res = await login(form.username.trim(), form.password)
+    setLoading(false)
+
+    if (!res.ok) {
+      setError(res.error || 'Invalid username or password.')
+      return
+    }
+
+    navigate(res.user?.role === 'admin' ? '/admin/dashboard' : '/sale', { replace: true })
   }
 
   return (
@@ -46,6 +56,11 @@ export default function LoginPage() {
         {error && (
           <div className="mb-4 px-4 py-3 bg-red-100 border border-red-400 text-red-700 rounded text-sm font-medium">
             {error}
+          </div>
+        )}
+        {searchParams.get('user') && !form.password && (
+          <div className="mb-4 px-4 py-3 bg-blue-50 border border-blue-200 text-blue-700 rounded text-sm">
+            Username is prefilled from the invite link. Enter your password to continue.
           </div>
         )}
 

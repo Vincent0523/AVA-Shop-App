@@ -1,38 +1,32 @@
-const KEY = 'ava_products'
+import { apiService } from './apiService'
 
-/* ── Production: no demo products. Add products via the Products page. ── */
-const seed = () => {
-  if (!localStorage.getItem(KEY))
-    localStorage.setItem(KEY, JSON.stringify([]))
-}
+const normalizeProduct = product => product ? ({ ...product, id: product.id || product._id }) : product
+const normalizeList = items => Array.isArray(items) ? items.map(normalizeProduct) : items
 
 export const productService = {
-  init: seed,
-
-  getAll: () => {
-    seed()
-    return JSON.parse(localStorage.getItem(KEY))
+  getAll: async () => {
+    const result = await apiService.request('/products')
+    if (result.ok) result.data = normalizeList(result.data)
+    return result
   },
 
-  add: (product) => {
-    seed()
-    const list = JSON.parse(localStorage.getItem(KEY))
-    const item = { ...product, id: Date.now() }
-    localStorage.setItem(KEY, JSON.stringify([...list, item]))
-    return item
+  add: async product => {
+    const result = await apiService.request('/products', {
+      method: 'POST',
+      body: JSON.stringify(product),
+    })
+    if (result.ok) result.data = normalizeProduct(result.data)
+    return result
   },
 
-  update: (id, updates) => {
-    seed()
-    const list    = JSON.parse(localStorage.getItem(KEY))
-    const updated = list.map(p => p.id === id ? { ...p, ...updates } : p)
-    localStorage.setItem(KEY, JSON.stringify(updated))
-    return updated.find(p => p.id === id)
+  update: async (id, updates) => {
+    const result = await apiService.request(`/products/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates),
+    })
+    if (result.ok) result.data = normalizeProduct(result.data)
+    return result
   },
 
-  delete: (id) => {
-    seed()
-    const list = JSON.parse(localStorage.getItem(KEY)).filter(p => p.id !== id)
-    localStorage.setItem(KEY, JSON.stringify(list))
-  },
+  delete: async id => await apiService.request(`/products/${id}`, { method: 'DELETE' }),
 }

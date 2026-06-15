@@ -1,5 +1,7 @@
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
+import { useState } from 'react'
 import { useAuth } from './context/AuthContext'
+import MobileNav from './components/layout/MobileNav'
 
 /* Layout components */
 import Sidebar         from './components/layout/Sidebar'
@@ -17,17 +19,17 @@ import SalePage         from './pages/user/SalePage'
 
 /* Admin shell — light sidebar with content area (header removed) */
 function AdminShell() {
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
   return (
     <div className="flex min-h-screen">
-      <Sidebar />
-      <div
-        className="flex-1 flex flex-col"
-        style={{ marginLeft: 250 }}
-      >
-        <Header />
-        <main className="flex-1 p-10" style={{ backgroundColor: '#D6D6D6' }}>
+      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <div className="flex-1 flex flex-col md:ml-[250px]">
+        <Header onToggleSidebar={() => setSidebarOpen(s => !s)} />
+        <main className="flex-1 p-6 md:p-10" style={{ backgroundColor: '#D6D6D6' }}>
           <Outlet />
         </main>
+        <MobileNav />
       </div>
     </div>
   )

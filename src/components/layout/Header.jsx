@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, Package, History, X } from 'lucide-react'
+import { Search, Package, History, X, Menu } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useShop } from '../../context/ShopContext'
 import { fmt }     from '../../utils/formatCurrency'
@@ -11,7 +11,7 @@ const initials = (name = '') =>
 const AVATAR_COLORS = ['#16a34a','#2563eb','#7c3aed','#d97706','#dc2626']
 const avatarBg = (name = '') => AVATAR_COLORS[(name.charCodeAt(0) ?? 0) % AVATAR_COLORS.length]
 
-export default function Header() {
+export default function Header({ onToggleSidebar }) {
   const { currentUser }   = useAuth()
   const { products, sales } = useShop()
   const navigate          = useNavigate()
@@ -60,6 +60,15 @@ export default function Header() {
 
   return (
     <header className="bg-[#D6D6D6] border-b-2 border-gray-600 px-8 py-4 flex justify-center sticky top-0 z-20">
+
+      {/* Mobile menu button */}
+      <button
+        onClick={onToggleSidebar}
+        className="md:hidden absolute left-4 top-1/2 -translate-y-1/2 text-gray-700"
+        aria-label="Open menu"
+      >
+        <Menu size={18} />
+      </button>
 
       {/* ── Search ──────────────────────────────── */}
       <div ref={wrapRef} className="relative w-full max-w-md">

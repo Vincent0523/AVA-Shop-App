@@ -29,7 +29,7 @@ export default function ProductsPage() {
     setForm({ name: p.name, price: p.price, quantity: p.quantity, category: p.category || '' })
     setErr(''); setModal('edit')
   }
-  const openDel  = id => { setDelId(id); setModal('del') }
+  const openDel  = id => { setErr(''); setDelId(id); setModal('del') }
   const closeAll = () => { setModal(null); setEditing(null); setDelId(null) }
   const handle   = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
@@ -40,19 +40,34 @@ export default function ProductsPage() {
     return ''
   }
 
-  const submitAdd = () => {
+  const submitAdd = async () => {
     const e = validate(); if (e) { setErr(e); return }
-    addProduct({ name: form.name.trim(), price: +form.price, quantity: +form.quantity, category: form.category.trim() })
+    const result = await addProduct({ name: form.name.trim(), price: +form.price, quantity: +form.quantity, category: form.category.trim() })
+    if (!result.ok) {
+      setErr(result.error || 'Unable to add product.')
+      return
+    }
     closeAll()
   }
 
-  const submitEdit = () => {
+  const submitEdit = async () => {
     const e = validate(); if (e) { setErr(e); return }
-    updateProduct(editing.id, { name: form.name.trim(), price: +form.price, quantity: +form.quantity, category: form.category.trim() })
+    const result = await updateProduct(editing.id, { name: form.name.trim(), price: +form.price, quantity: +form.quantity, category: form.category.trim() })
+    if (!result.ok) {
+      setErr(result.error || 'Unable to update product.')
+      return
+    }
     closeAll()
   }
 
-  const confirmDel = () => { deleteProduct(delId); closeAll() }
+  const confirmDel = async () => {
+    const result = await deleteProduct(delId)
+    if (!result.ok) {
+      setErr(result.error || 'Unable to delete product.')
+      return
+    }
+    closeAll()
+  }
 
   return (
     <div>
@@ -80,7 +95,7 @@ export default function ProductsPage() {
           <h2 className="text-sm font-semibold text-gray-900">Inventory List</h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="data-table">
+          <table className="data-table min-w-[640px]">
             <thead>
               <tr>
                 <th>Product</th>
@@ -156,6 +171,7 @@ export default function ProductsPage() {
 
       {/* Delete confirm modal */}
       <Modal open={modal === 'del'} onClose={closeAll} title="Delete Product" maxW="max-w-sm">
+        {err && <div className="mb-4 px-3 py-2 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">{err}</div>}
         <p className="text-sm text-gray-600 mb-6">Are you sure you want to delete this product? This action cannot be undone.</p>
         <div className="flex justify-end gap-3">
           <Button variant="secondary" onClick={closeAll}>Cancel</Button>

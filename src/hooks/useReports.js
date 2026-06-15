@@ -37,8 +37,13 @@ export const useReports = () => {
     /* staff performance (today) */
     const staff = users.filter(u => u.role === 'staff')
     const staffStats = staff.map(u => {
-      const ss = todaySales.filter(s => s.soldById === u.id)
-      return { name: u.name.split(' ')[0], full: u.name, total: ss.reduce((t, s) => t + s.amount, 0), count: ss.length }
+      const ss = todaySales.filter(s => (s.soldById || s.createdBy?.id || s.createdBy?._id) === u.id)
+      return {
+        name: u.name.split(' ')[0],
+        full: u.name,
+        total: ss.reduce((t, s) => t + s.amount, 0),
+        count: ss.length,
+      }
     }).sort((a, b) => b.total - a.total)
 
     /* top products (all-time sales volume) */

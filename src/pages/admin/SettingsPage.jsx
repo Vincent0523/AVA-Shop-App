@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, KeyRound, Settings } from 'lucide-react'
+import { Plus, Pencil, Trash2, Copy, KeyRound, Settings } from 'lucide-react'
 import Modal  from '../../components/ui/Modal'
 import Button from '../../components/ui/Button'
 import StatusBadge from '../../components/ui/StatusBadge'
@@ -29,8 +29,21 @@ export default function SettingsPage() {
 
   const closeAll = () => { setModal(null); setEditing(null); setDelId(null); setErr(''); setSuccess('') }
   const openAdd  = () => { setUForm(EMPTY_USER); setErr(''); setModal('addUser') }
-  const openEdit = u => { setEditing(u); setUForm({ name: u.name, username: u.username, password: u.password, role: u.role }); setErr(''); setModal('editUser') }
+  const openEdit = u => { setEditing(u); setUForm({ name: u.name, username: u.username, password: '', role: u.role }); setErr(''); setModal('editUser') }
   const openDel  = id => { setDelId(id); setModal('delUser') }
+
+  const inviteLinkFor = username => `${window.location.origin}/login?user=${encodeURIComponent(username)}`
+  const copyInviteLink = username => {
+    setErr(''); setSuccess('')
+    const link = inviteLinkFor(username)
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(link)
+        .then(() => setSuccess('Invite link copied to clipboard.'))
+        .catch(() => setErr('Unable to copy invite link.'))
+      return
+    }
+    window.prompt('Copy this invite link', link)
+  }
 
   const handleU = e => setUForm(f => ({ ...f, [e.target.name]: e.target.value }))
   const handleP = e => setPwForm(f => ({ ...f, [e.target.name]: e.target.value }))
@@ -38,36 +51,74 @@ export default function SettingsPage() {
   const validateUser = () => {
     if (!uForm.name.trim())     return 'Name is required.'
     if (!uForm.username.trim()) return 'Username is required.'
-    if (!uForm.password.trim()) return 'Password is required.'
-    if (modal === 'addUser') {
-      const allUsers = authService.getAll()
-      if (allUsers.find(u => u.username === uForm.username.trim())) return 'Username already taken.'
-    }
+    if (modal === 'addUser' && !uForm.password.trim()) return 'Password is required.'
     return ''
   }
 
-  const submitAdd = () => {
+  const submitAdd = async () => {
     const e = validateUser(); if (e) { setErr(e); return }
-    dispatch({ type: 'ADD_USER', payload: { name: uForm.name.trim(), username: uForm.username.trim(), password: uForm.password, role: uForm.role } })
+    const result = await authService.addUser({
+      name: uForm.name.trim(),
+      username: uForm.username.trim(),
+      password: uForm.password,
+      role: uForm.role,
+    })
+    if (!result.ok) {
+      setErr(result.error || 'Unable to add staff account.')
+      return
+    }
+    dispatch({ type: 'ADD_USER', payload: result.data })
     closeAll()
   }
 
-  const submitEdit = () => {
+  const submitEdit = async () => {
     const e = validateUser(); if (e) { setErr(e); return }
-    dispatch({ type: 'UPDATE_USER', payload: { id: editing.id, updates: { name: uForm.name.trim(), username: uForm.username.trim(), password: uForm.password, role: uForm.role } } })
+    const updates = {
+      name: uForm.name.trim(),
+      username: uForm.username.trim(),
+      role: uForm.role,
+    }
+    if (uForm.password.trim()) updates.password = uForm.password
+
+    const result = await authService.updateUser(editing.id, updates)
+    if (!result.ok) {
+      setErr(result.error || 'Unable to update staff account.')
+      return
+    }
+    dispatch({ type: 'UPDATE_USER', payload: result.data })
     closeAll()
   }
 
-  const confirmDel = () => { dispatch({ type: 'DELETE_USER', payload: delId }); closeAll() }
+  const confirmDel = async () => {
+    const result = await authService.deleteUser(delId)
+    if (!result.ok) {
+      setErr(result.error || 'Unable to delete account.')
+      return
+    }
+    dispatch({ type: 'DELETE_USER', payload: delId })
+    closeAll()
+  }
 
-  const submitPw = () => {
+  const submitPw = async () => {
     setErr(''); setSuccess('')
-    const allUsers = authService.getAll()
-    const me = allUsers.find(u => u.id === currentUser.id)
-    if (!me || me.password !== pwForm.current) { setErr('Current password is incorrect.'); return }
-    if (pwForm.next.length < 6)               { setErr('New password must be at least 6 characters.'); return }
-    if (pwForm.next !== pwForm.confirm)        { setErr('Passwords do not match.'); return }
-    dispatch({ type: 'UPDATE_USER', payload: { id: currentUser.id, updates: { password: pwForm.next } } })
+    if (pwForm.next.length < 6) {
+      setErr('New password must be at least 6 characters.')
+      return
+    }
+    if (pwForm.next !== pwForm.confirm) {
+      setErr('Passwords do not match.')
+      return
+    }
+
+    const result = await authService.updateUser(currentUser.id, {
+      password: pwForm.next,
+      currentPassword: pwForm.current,
+    })
+    if (!result.ok) {
+      setErr(result.error || 'Unable to update password.')
+      return
+    }
+
     setSuccess('Password updated successfully.')
     setPwForm(EMPTY_PW)
   }
@@ -110,6 +161,9 @@ export default function SettingsPage() {
               <StatusBadge value={u.role} />
               {u.id !== currentUser.id && (
                 <div className="flex gap-1.5 flex-shrink-0">
+                  <button onClick={() => copyInviteLink(u.username)} className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Copy invite link">
+                    <Copy size={13} />
+                  </button>
                   <button onClick={() => openEdit(u)} className="p-1.5 text-gray-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition">
                     <Pencil size={13} />
                   </button>

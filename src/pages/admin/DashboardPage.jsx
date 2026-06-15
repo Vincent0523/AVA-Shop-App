@@ -167,7 +167,7 @@ export default function DashboardPage() {
             <p className="text-sm text-gray-400 text-center py-10">No sales recorded today yet.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="data-table">
+              <table className="data-table min-w-[640px]">
                 <thead>
                   <tr><th>Product</th><th>Qty</th><th>Amount</th><th>Method</th><th>By</th><th>Time</th></tr>
                 </thead>
@@ -178,7 +178,7 @@ export default function DashboardPage() {
                       <td className="font-mono">{s.quantitySold}</td>
                       <td className="font-mono font-bold text-green-600">₵{fmt(s.amount)}</td>
                       <td><StatusBadge value={s.paymentMethod} /></td>
-                      <td className="text-gray-500">{s.soldBy.split(' ')[0]}</td>
+                      <td className="text-gray-500">{(s.soldBy || s.createdBy?.name || 'Unknown').split(' ')[0]}</td>
                       <td className="text-gray-400 text-xs">{friendlyTime(s.date)}</td>
                     </tr>
                   ))}

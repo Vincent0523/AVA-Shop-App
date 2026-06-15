@@ -16,7 +16,7 @@ const shadowColor = {
 
 export default function StatCard({ label, value, sub, icon: Icon, color = 'green', trend }) {
   return (
-    <div className={`bg-gradient-to-br ${cardGradient[color]} rounded-xl shadow-md ${shadowColor[color]} p-4 flex gap-3 items-start`}>
+    <div className={`bg-gradient-to-br ${cardGradient[color]} rounded-xl shadow-md ${shadowColor[color]} p-3 sm:p-4 flex gap-3 items-start`}>
       {/* Icon circle — frosted white */}
       <div className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0 backdrop-blur-sm">
         <Icon size={20} className="text-white" />
@@ -24,7 +24,7 @@ export default function StatCard({ label, value, sub, icon: Icon, color = 'green
       {/* Content */}
       <div className="flex-1 min-w-0">
         <p className="text-xs font-bold text-white/70 uppercase tracking-widest">{label}</p>
-        <p className="text-2xl font-extrabold text-white mt-1 leading-none">{value}</p>
+        <p className="text-xl sm:text-2xl font-extrabold text-white mt-1 leading-none">{value}</p>
         <p className="text-xs text-white/60 mt-1.5">{sub}</p>
         {trend && (
           <p className="text-xs font-semibold mt-1.5 flex items-center gap-1 text-white/80">

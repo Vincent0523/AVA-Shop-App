@@ -1,25 +1,47 @@
-import { createContext, useContext, useReducer } from 'react'
+import { createContext, useContext, useEffect, useReducer } from 'react'
 import { authService } from '../services/authService'
 
 const AuthContext = createContext(null)
 
 const authReducer = (state, action) => {
   switch (action.type) {
-    case 'LOGIN':  return { currentUser: action.payload, isLoggedIn: true  }
-    case 'LOGOUT': return { currentUser: null,           isLoggedIn: false }
-    default:       return state
+    case 'LOGIN':
+      return { ...state, currentUser: action.payload, isLoggedIn: true, error: null }
+    case 'LOGOUT':
+      return { ...state, currentUser: null, isLoggedIn: false, error: null }
+    case 'SET_LOADING':
+      return { ...state, loading: action.payload }
+    case 'SET_ERROR':
+      return { ...state, error: action.payload }
+    default:
+      return state
   }
 }
 
 export function AuthProvider({ children }) {
   const [state, dispatch] = useReducer(authReducer, {
     currentUser: authService.getSession(),
-    isLoggedIn:  !!authService.getSession(),
+    isLoggedIn: !!authService.getSession(),
+    loading: false,
+    error: null,
   })
 
-  const login = (username, password) => {
-    const result = authService.login(username, password)
-    if (result.ok) dispatch({ type: 'LOGIN', payload: result.user })
+  useEffect(() => {
+    const session = authService.getSession()
+    if (session) {
+      dispatch({ type: 'LOGIN', payload: session })
+    }
+  }, [])
+
+  const login = async (username, password) => {
+    dispatch({ type: 'SET_LOADING', payload: true })
+    const result = await authService.login(username, password)
+    if (result.ok) {
+      dispatch({ type: 'LOGIN', payload: result.user })
+    } else {
+      dispatch({ type: 'SET_ERROR', payload: result.error })
+    }
+    dispatch({ type: 'SET_LOADING', payload: false })
     return result
   }
 

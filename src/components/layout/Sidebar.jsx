@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import {
   LayoutDashboard, Package, History,
-  BarChart2, Settings, LogOut,
+  BarChart2, Settings, LogOut, X,
 } from 'lucide-react'
 
 const NAV_MAIN = [
@@ -19,17 +19,31 @@ const NAV_BOTTOM = [
 const initials = (name = '') =>
   name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()
 
-export default function Sidebar() {
+export default function Sidebar({ open = false, onClose = () => {} }) {
   const { currentUser, logout } = useAuth()
 
   return (
-    <aside
-      className="fixed inset-y-0 left-0 flex flex-col z-30 overflow-hidden"
-      style={{
-        width: 250,
-        backgroundColor: '#E6F2F1',
-      }}
-    >
+    <>
+      {/* Overlay for mobile when sidebar is open */}
+      <div
+        onClick={onClose}
+        className={`fixed inset-0 bg-black/40 z-40 md:hidden transition-opacity ${open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+      />
+
+      <aside
+        className={`fixed inset-y-0 left-0 flex flex-col overflow-hidden transform transition-transform z-50 md:translate-x-0 md:z-30 ${open ? 'translate-x-0' : '-translate-x-full'}`}
+        style={{
+          width: 250,
+          backgroundColor: '#E6F2F1',
+        }}
+      >
+
+        {/* Mobile close button */}
+        <div className="absolute top-3 right-3 md:hidden">
+          <button onClick={onClose} className="p-2 rounded-lg text-gray-600 hover:bg-gray-100">
+            <X size={16} />
+          </button>
+        </div>
 
       {/* -- Header ------------------------------- */}
       <div className="px-6 py-6 border-b border-gray-300 flex items-center gap-3">
@@ -117,6 +131,7 @@ export default function Sidebar() {
 
       </div>
 
-    </aside>
+      </aside>
+    </>
   )
 }

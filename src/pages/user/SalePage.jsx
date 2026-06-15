@@ -18,6 +18,7 @@ export default function SalePage() {
   const [qty,     setQty]     = useState(1)
   const [method,  setMethod]  = useState('cash')
   const [toast,   setToast]   = useState(null)
+  const [error,   setError]   = useState('')
   const [loading, setLoading] = useState(false)
   const inputRef = useRef(null)
 
@@ -44,16 +45,23 @@ export default function SalePage() {
 
   const total = product ? product.price * qty : 0
 
-  const submit = () => {
+  const submit = async () => {
     if (!product || qty < 1 || qty > product.quantity) return
+
     setLoading(true)
-    setTimeout(() => {
-      const amount = addSale({ product, quantitySold: qty, paymentMethod: method })
-      setToast({ productName: product.name, qty, amount, method })
-      clear()
-      setLoading(false)
-      setTimeout(() => setToast(null), 4000)
-    }, 200)
+    setError('')
+
+    const result = await addSale({ product, quantitySold: qty, paymentMethod: method })
+    setLoading(false)
+
+    if (!result.ok) {
+      setError(result.error || 'Unable to record sale.')
+      return
+    }
+
+    setToast({ productName: product.name, qty, amount: result.amount, method })
+    clear()
+    setTimeout(() => setToast(null), 4000)
   }
 
   const handleLogout = () => { logout(); navigate('/login', { replace: true }) }
@@ -237,7 +245,7 @@ export default function SalePage() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="data-table">
+                  <table className="data-table min-w-[640px]">
                     <thead>
                       <tr>
                         <th>Product</th><th>Qty</th><th>Amount</th><th>Method</th><th>Time</th>

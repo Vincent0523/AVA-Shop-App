@@ -21,7 +21,7 @@ export default function SalesHistoryPage() {
     let list = [...sales].sort((a, b) => new Date(b.date) - new Date(a.date))
     if (search)           list = list.filter(s => s.productName.toLowerCase().includes(search.toLowerCase()))
     if (method !== 'all') list = list.filter(s => s.paymentMethod === method)
-    if (staffId !== 'all')list = list.filter(s => String(s.soldById) === staffId)
+    if (staffId !== 'all') list = list.filter(s => String(s.soldById || s.createdBy?.id || s.createdBy?._id) === staffId)
     if (dateFrom)         list = list.filter(s => new Date(s.date) >= new Date(dateFrom))
     if (dateTo)           list = list.filter(s => new Date(s.date) <= new Date(dateTo + 'T23:59:59'))
     return list
@@ -83,7 +83,7 @@ export default function SalesHistoryPage() {
           </h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="data-table">
+          <table className="data-table min-w-[700px]">
             <thead>
               <tr>
                 <th>Product</th><th>Qty</th><th>Amount</th>
@@ -104,7 +104,7 @@ export default function SalesHistoryPage() {
                   <td className="font-mono">{s.quantitySold}</td>
                   <td className="font-mono font-bold text-green-600">₵{fmt(s.amount)}</td>
                   <td><StatusBadge value={s.paymentMethod} /></td>
-                  <td className="text-gray-500">{s.soldBy.split(' ')[0]}</td>
+                  <td className="text-gray-500">{(s.soldBy || s.createdBy?.name || 'Unknown').split(' ')[0]}</td>
                   <td className="text-gray-500 text-xs">{friendlyDate(s.date)}</td>
                   <td className="text-gray-400 text-xs">{friendlyTime(s.date)}</td>
                 </tr>
